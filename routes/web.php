@@ -7,6 +7,8 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\ServiceController;
+use App\Http\Controllers\BranchController;
 
 Route::get('/', function () {
     return redirect()->route('login');
@@ -20,6 +22,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
         Route::get('/reports/export', [ReportController::class, 'export'])->name('reports.export');
         Route::resource('users', UserController::class);
+        Route::resource('services', ServiceController::class);
+        Route::resource('branches', BranchController::class);
     });
 
     // Rutas de perfil (requeridas por Breeze para cualquier usuario autenticado)
@@ -33,6 +37,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::get('/dash2', [DashboardController::class, 'recepcion'])->name('recepcion');
     Route::get('/citasre', [AppointmentController::class, 'recepcioncitas'])->name('recepcioncitas');
+
+    
 });
 
 require __DIR__.'/auth.php';

@@ -82,14 +82,35 @@
 
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
-                            <label for="service" class="block text-sm font-medium text-gray-700">Servicio *</label>
-                            <select name="service" id="service" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-emerald-500 focus:ring-emerald-500 text-sm">
-    @foreach(['Masaje Terapeutico', 'Masaje relajante', 'Masaje combinado', 'Masaje dreno linfatico', 'Masaje de descarga o deportivo', 'Masaje craneofacial', 'Masaje de reflexologia podal', 'Masaje piernas cansadas', 'Masaje terapeutico cuppin', 'Masaje relajante con piedras calientes', 'Masaje terapeutico con termoterapia', 'Masaje reductivo', 'Maderoterapia con drenolinfático', 'Facial Hidratante', 'Limpieza facial', 'Exfoliacion corporal', 'Depilalcion laser', 'Paquete 1 individual', 'Paquete 2 individual', 'Paquete 1 pareja', 'Paquete 2 pareja', 'Paquete de masaje', 'Paquete de depilación', 'Reflexologia de manos'] as $srv)
-        <option value="{{ $srv }}" {{ old('service', $appointment->service) == $srv ? 'selected' : '' }}>{{ $srv }}</option>
-    @endforeach
-</select>
-                            @error('service') <span class="text-xs text-rose-600">{{ $message }}</span> @enderror
-                        </div>
+    <label for="service" class="block text-sm font-medium text-gray-700">Servicio *</label>
+    <select name="service" id="service" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-emerald-500 focus:ring-emerald-500 text-sm">
+        <option value="">Selecciona un servicio</option>
+        @foreach($services as $srv)
+            <option value="{{ $srv->name }}" {{ old('service', $appointment->service) == $srv->name ? 'selected' : '' }}>
+                {{ $srv->name }}
+            </option>
+        @endforeach
+        @if(!$services->contains('name', $appointment->service) && $appointment->service)
+            <option value="{{ $appointment->service }}" selected>{{ $appointment->service }} (Inactivo)</option>
+        @endif
+    </select>
+    @error('service') <span class="text-xs text-rose-600">{{ $message }}</span> @enderror
+</div>
+<div>
+    <label for="branch" class="block text-sm font-medium text-gray-700">Sucursal *</label>
+    <select name="branch" id="branch" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-emerald-500 focus:ring-emerald-500 text-sm">
+        <option value="">Selecciona una sucursal</option>
+        @foreach($branches as $br)
+            <option value="{{ $br->name }}" {{ old('branch', $appointment->branch) == $br->name ? 'selected' : '' }}>
+                {{ $br->name }}
+            </option>
+        @endforeach
+        @if(!$branches->contains('name', $appointment->branch) && $appointment->branch)
+            <option value="{{ $appointment->branch }}" selected>{{ $appointment->branch }} (Inactiva)</option>
+        @endif
+    </select>
+    @error('branch') <span class="text-xs text-rose-600">{{ $message }}</span> @enderror
+</div>
 
                         <div>
                             <label for="status" class="block text-sm font-medium text-gray-700">Estado *</label>

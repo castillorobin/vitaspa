@@ -2,15 +2,20 @@
 
 namespace App\Http\Controllers;
 
+
 use App\Models\Appointment;
+use App\Models\Branch;
 use App\Models\User;
 use Illuminate\Http\Request;
 use OpenSpout\Writer\XLSX\Writer;
-use OpenSpout\Writer\XLSX\Options;
 use OpenSpout\Common\Entity\Cell;
 use OpenSpout\Common\Entity\Row;
 use OpenSpout\Common\Entity\Style\Style;
 use OpenSpout\Common\Entity\Style\Color;
+use OpenSpout\Writer\XLSX\Options;
+
+
+
 
 class ReportController extends Controller
 {
@@ -19,8 +24,10 @@ class ReportController extends Controller
         $startDate = $request->input('start_date', now()->startOfMonth()->toDateString());
         $endDate = $request->input('end_date', now()->endOfMonth()->toDateString());
         $userId = $request->input('user_id');
+        $branch = $request->input('branch');
 
         $users = User::orderBy('name')->get();
+        $branches = Branch::where('is_active', true)->orderBy('name')->get();
 
         $query = Appointment::with(['patient', 'attendedBy'])
             ->whereBetween('appointment_date', [$startDate, $endDate]);
@@ -29,11 +36,14 @@ class ReportController extends Controller
             $query->where('user_id', $userId);
         }
 
+        if (!empty($branch)) {
+            $query->where('branch', $branch);
+        }
+
         $appointments = $query->orderBy('appointment_date', 'asc')
             ->orderBy('appointment_time', 'asc')
             ->get();
 
-        // --- CALCULAR TOTAL EXCLUYENDO PAQUETES ---
         $totalIncome = $appointments
             ->where('status', 'Completada')
             ->where('payment_method', '!=', 'Paquete')
@@ -46,7 +56,9 @@ class ReportController extends Controller
             'startDate',
             'endDate',
             'userId',
+            'branch',
             'users',
+            'branches',
             'totalIncome',
             'totalAppointments'
         ));
@@ -57,6 +69,7 @@ class ReportController extends Controller
         $startDate = $request->input('start_date', now()->startOfMonth()->toDateString());
         $endDate = $request->input('end_date', now()->endOfMonth()->toDateString());
         $userId = $request->input('user_id');
+        $branch = $request->input('branch');
 
         $query = Appointment::with(['patient', 'attendedBy'])
             ->whereBetween('appointment_date', [$startDate, $endDate]);
@@ -65,18 +78,23 @@ class ReportController extends Controller
             $query->where('user_id', $userId);
         }
 
+        if (!empty($branch)) {
+            $query->where('branch', $branch);
+        }
+
         $appointments = $query->orderBy('appointment_date', 'asc')
             ->orderBy('appointment_time', 'asc')
             ->get();
 
-        $fileName = 'Reporte_VitaSpa_' . $startDate . '_al_' . $endDate . '.xlsx';
+        $branchSuffix = $branch ? '_' . \Illuminate\Support\Str::slug($branch) : '';
+        $fileName = 'Reporte_VitaSpa' . $branchSuffix . '_' . $startDate . '_al_' . $endDate . '.xlsx';
         $tempPath = tempnam(sys_get_temp_dir(), 'vitaspa_') . '.xlsx';
 
-        $options = new Options();
-        $writer = new Writer($options);
+        // Instanciar Writer sin Options (compatible con OpenSpout v4 y v5)
+        $writer = new Writer();
         $writer->openToFile($tempPath);
 
-        // --- ESTILOS ---
+        // --- ESTILOS (Compatible con OpenSpout v4 y v5) ---
         $titleStyle = (new Style())
             ->withFontBold(true)
             ->withFontSize(15)
@@ -109,17 +127,18 @@ class ReportController extends Controller
             ->withFontSize(11);
 
         // 1. Título principal
-        $writer->addRow(Row::fromValues(['Reporte de citas de VitaSpa'], 0.0, $titleStyle));
+        $writer->addRow(Row::fromValues(['Reporte de citas de VitaSpa'], $titleStyle));
 
-        // 2. Subtítulo con rango de fechas
+        // 2. Subtítulo con rango de fechas y sucursal
+        $branchText = $branch ? "Sucursal: {$branch} | " : 'Sucursal: Todas | ';
         $writer->addRow(Row::fromValues([
-            'Período: ' . \Carbon\Carbon::parse($startDate)->format('d/m/Y') . ' al ' . \Carbon\Carbon::parse($endDate)->format('d/m/Y') . ' | Generado: ' . now()->format('d/m/Y h:i A')
-        ], 0.0, $subTitleStyle));
+            $branchText . 'Período: ' . \Carbon\Carbon::parse($startDate)->format('d/m/Y') . ' al ' . \Carbon\Carbon::parse($endDate)->format('d/m/Y') . ' | Generado: ' . now()->format('d/m/Y h:i A')
+        ], $subTitleStyle));
 
         // 3. Espacio en blanco
         $writer->addRow(Row::fromValues(['']));
 
-        // 4. Encabezados
+        // 4. Encabezados (incluyendo Sucursal)
         $headers = [
             'ID',
             'Fecha',
@@ -127,6 +146,7 @@ class ReportController extends Controller
             'Paciente',
             'Teléfono',
             'Servicio',
+            'Sucursal',
             'Duración (min)',
             'Atendido Por',
             'Precio',
@@ -134,7 +154,7 @@ class ReportController extends Controller
             'Estado',
             'Observaciones'
         ];
-        $writer->addRow(Row::fromValues($headers, 0.0, $headerStyle));
+        $writer->addRow(Row::fromValues($headers, $headerStyle));
 
         // 5. Filas de citas
         foreach ($appointments as $item) {
@@ -145,6 +165,7 @@ class ReportController extends Controller
                 Cell::fromValue($item->patient->name ?? 'N/A', $bodyStyle),
                 Cell::fromValue($item->patient->phone ?? 'Sin teléfono', $bodyStyle),
                 Cell::fromValue($item->service, $bodyStyle),
+                Cell::fromValue($item->branch ?? 'N/A', $bodyStyle),
                 Cell::fromValue($item->duration_minutes, $bodyStyle),
                 Cell::fromValue($item->attendedBy->name ?? 'N/A', $bodyStyle),
                 Cell::fromValue((float) $item->price, $currencyStyle),
@@ -156,7 +177,7 @@ class ReportController extends Controller
             $writer->addRow(new Row($rowCells));
         }
 
-        // --- 6. TOTAL EXCLUYENDO PAQUETES ---
+        // 6. Total excluyendo Paquetes
         $totalIngresos = $appointments
             ->where('status', 'Completada')
             ->where('payment_method', '!=', 'Paquete')
@@ -165,6 +186,7 @@ class ReportController extends Controller
         $writer->addRow(Row::fromValues(['']));
 
         $totalRowCells = [
+            Cell::fromValue('', $bodyStyle),
             Cell::fromValue('', $bodyStyle),
             Cell::fromValue('', $bodyStyle),
             Cell::fromValue('', $bodyStyle),

@@ -27,6 +27,15 @@
             </svg>
         </div>
 
+        <select name="branch" class="rounded-md border-gray-300 shadow-sm focus:border-emerald-500 focus:ring-emerald-500 text-sm">
+            <option value="">Todas las Sucursales</option>
+            @foreach($branches as $br)
+                <option value="{{ $br->name }}" {{ ($branch ?? '') === $br->name ? 'selected' : '' }}>
+                    {{ $br->name }}
+                </option>
+            @endforeach
+        </select>
+
         <!-- Filtro por Fecha -->
         <input type="date" name="date" value="{{ $date ?? '' }}" 
             class="rounded-md border-gray-300 shadow-sm focus:border-emerald-500 focus:ring-emerald-500 text-sm">
@@ -39,13 +48,13 @@
             <option value="Cancelada" {{ ($status ?? '') === 'Cancelada' ? 'selected' : '' }}>Cancelada</option>
         </select>
 
-        <!-- Botón Buscar / Filtrar -->
+         <!-- Botón Buscar / Filtrar -->
         <button type="submit" class="px-4 py-2 bg-gray-800 hover:bg-gray-700 text-white rounded-md text-sm font-medium transition">
             Buscar
         </button>
 
-        <!-- Botón Limpiar si hay parámetros activos -->
-        @if(!empty($search) || !empty($date) || !empty($status))
+        <!-- Botón Limpiar -->
+        @if(!empty($search) || !empty($date) || !empty($status) || !empty($branch))
             <a href="{{ route('appointments.index') }}" class="px-3 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-md text-sm transition">
                 Limpiar
             </a>
@@ -75,6 +84,7 @@
                                 <th class="px-6 py-3">Atendido por</th>
                                 <th class="px-6 py-3">Precio</th>
                                 <th class="px-6 py-3">Pago</th>
+                                <th class="px-6 py-3">Sucursal</th>
                                 <th class="px-6 py-3">Estado</th>
                                 <th class="px-6 py-3 text-right">Acciones</th>
                             </tr>
@@ -103,6 +113,9 @@
                                     <td class="px-6 py-4 text-gray-700 whitespace-nowrap">{{ $appointment->attendedBy->name }}</td>
                                     <td class="px-6 py-4 font-bold text-gray-900">${{ number_format($appointment->price, 2) }}</td>
                                     <td class="px-6 py-4 text-gray-600 whitespace-nowrap">{{ $appointment->payment_method }}</td>
+                                    <td class="px-6 py-4 text-gray-700 whitespace-nowrap">
+                                        {{ $appointment->branch }}
+                                    </td>
                                     <td class="px-6 py-4 whitespace-nowrap">
                                         @if($appointment->status === 'Completada')
                                             <span class="px-2.5 py-1 text-xs font-semibold rounded-full bg-emerald-100 text-emerald-800">Completada</span>

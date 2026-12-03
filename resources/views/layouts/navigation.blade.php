@@ -29,6 +29,12 @@
                     <x-nav-link :href="route('appointments.index')" :active="request()->routeIs('appointments.*')">
                         {{ __('Citas') }}
                     </x-nav-link>
+                    <x-nav-link :href="route('services.index')" :active="request()->routeIs('services.*')">
+                        {{ __('Servicios') }}
+                    </x-nav-link>
+                    <x-nav-link :href="route('branches.index')" :active="request()->routeIs('branches.*')">
+                        {{ __('Sucursales') }}
+                    </x-nav-link>
 
                     @endif
                     @if(auth()->user()->role === 'Recepcion')
@@ -108,6 +114,12 @@
             </x-responsive-nav-link>
             <x-responsive-nav-link :href="route('appointments.index')" :active="request()->routeIs('appointments.*')">
                 {{ __('Citas') }}
+            </x-responsive-nav-link>
+            <x-responsive-nav-link :href="route('services.index')" :active="request()->routeIs('services.*')">
+                {{ __('Servicios') }}
+            </x-responsive-nav-link>
+            <x-responsive-nav-link :href="route('branches.index')" :active="request()->routeIs('branches.*')">
+                {{ __('Sucursales') }}
             </x-responsive-nav-link>
             
             

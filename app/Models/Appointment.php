@@ -16,10 +16,12 @@ class Appointment extends Model
         'appointment_time',
         'duration_minutes',
         'service',
+        'branch',
         'status',
         'price',
         'payment_method',
         'notes',
+        
     ];
 
     protected $casts = [

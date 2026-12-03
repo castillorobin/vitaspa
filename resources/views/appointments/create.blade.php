@@ -133,28 +133,48 @@
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div>
-                            <label for="service" class="block text-sm font-medium text-gray-700">Servicio *</label>
-                            <select name="service" id="service" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-emerald-500 focus:ring-emerald-500 text-sm">
-                                <option value="">Selecciona un servicio</option>
-                                @foreach(['Masaje Terapeutico', 'Masaje relajante', 'Masaje combinado', 'Masaje dreno linfatico', 'Masaje de descarga o deportivo', 'Masaje craneofacial', 'Masaje de reflexologia podal', 'Masaje piernas cansadas', 'Masaje terapeutico cuppin', 'Masaje relajante con piedras calientes', 'Masaje terapeutico con termoterapia', 'Masaje reductivo', 'Maderoterapia con drenolinfático', 'Facial Hidratante', 'Limpieza facial', 'Exfoliacion corporal', 'Depilalcion laser', 'Paquete 1 individual', 'Paquete 2 individual', 'Paquete 1 pareja', 'Paquete 2 pareja', 'Paquete de masaje', 'Paquete de depilación', 'Reflexologia de manos' ] as $srv)
-                                    <option value="{{ $srv }}" {{ old('service') == $srv ? 'selected' : '' }}>{{ $srv }}</option>
-                                @endforeach
-                            </select>
-                            @error('service') <span class="text-xs text-rose-600">{{ $message }}</span> @enderror
-                        </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <div>
+        <label for="service" class="block text-sm font-medium text-gray-700">Servicio *</label>
+        <select name="service" id="service" required onchange="updateServiceDefaults(this)"
+            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-emerald-500 focus:ring-emerald-500 text-sm">
+            <option value="" data-price="25.00" data-duration="60">Selecciona un servicio</option>
+            @foreach($services as $srv)
+                <option value="{{ $srv->name }}" 
+                    data-price="{{ $srv->default_price }}" 
+                    data-duration="{{ $srv->duration_minutes }}"
+                    {{ old('service') == $srv->name ? 'selected' : '' }}>
+                    {{ $srv->name }}
+                </option>
+            @endforeach
+        </select>
+        @error('service') <span class="text-xs text-rose-600">{{ $message }}</span> @enderror
+    </div>
 
-                        <div>
-                            <label for="status" class="block text-sm font-medium text-gray-700">Estado *</label>
-                            <select name="status" id="status" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-emerald-500 focus:ring-emerald-500 text-sm">
-                                <option value="Pendiente" {{ old('status') == 'Pendiente' ? 'selected' : '' }}>Pendiente</option>
-                                <option value="Completada" {{ old('status') == 'Completada' ? 'selected' : '' }}>Completada</option>
-                                <option value="Cancelada" {{ old('status') == 'Cancelada' ? 'selected' : '' }}>Cancelada</option>
-                            </select>
-                            @error('status') <span class="text-xs text-rose-600">{{ $message }}</span> @enderror
-                        </div>
-                    </div>
+    <div>
+        <label for="branch" class="block text-sm font-medium text-gray-700">Sucursal *</label>
+        <select name="branch" id="branch" required
+            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-emerald-500 focus:ring-emerald-500 text-sm">
+            <option value="">Selecciona una sucursal</option>
+            @foreach($branches as $br)
+                <option value="{{ $br->name }}" {{ old('branch') == $br->name ? 'selected' : '' }}>
+                    {{ $br->name }}
+                </option>
+            @endforeach
+        </select>
+        @error('branch') <span class="text-xs text-rose-600">{{ $message }}</span> @enderror
+    </div>
+
+    <div>
+        <label for="status" class="block text-sm font-medium text-gray-700">Estado *</label>
+        <select name="status" id="status" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-emerald-500 focus:ring-emerald-500 text-sm">
+            <option value="Pendiente" {{ old('status') == 'Pendiente' ? 'selected' : '' }}>Pendiente</option>
+            <option value="Completada" {{ old('status') == 'Completada' ? 'selected' : '' }}>Completada</option>
+            <option value="Cancelada" {{ old('status') == 'Cancelada' ? 'selected' : '' }}>Cancelada</option>
+        </select>
+        @error('status') <span class="text-xs text-rose-600">{{ $message }}</span> @enderror
+    </div>
+</div>
 
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
@@ -307,6 +327,20 @@
                 btn.innerText = 'Guardar y Seleccionar';
             });
         });
+
+
+        function updateServiceDefaults(select) {
+    const selectedOption = select.options[select.selectedIndex];
+    const price = selectedOption.getAttribute('data-price');
+    const duration = selectedOption.getAttribute('data-duration');
+
+    if (price) {
+        document.getElementById('price').value = parseFloat(price).toFixed(2);
+    }
+    if (duration) {
+        document.getElementById('duration_minutes').value = duration;
+    }
+}
     </script>
 
     <!-- Tom Select JS -->

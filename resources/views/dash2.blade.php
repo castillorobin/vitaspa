@@ -66,6 +66,27 @@
 
             <!-- TABLA DE CITAS DEL DÍA -->
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-xl">
+                <div class="bg-white p-4 rounded-xl shadow-sm flex flex-col sm:flex-row items-center gap-3 mb-6">
+    
+   Sucursal:
+
+    <form method="GET" action="{{ route('dashboard') }}" class="flex items-center gap-2 sm:w-auto">
+        <select name="branch" onchange="this.form.submit()"
+            class="w-full sm:w-56 rounded-md border-gray-300 shadow-sm focus:border-emerald-500 focus:ring-emerald-500 text-sm">
+            <option value="">Todas las Sucursales</option>
+            @foreach($branches as $br)
+                <option value="{{ $br->name }}" {{ ($branch ?? '') === $br->name ? 'selected' : '' }}>
+                    {{ $br->name }}
+                </option>
+            @endforeach
+        </select>
+        @if(!empty($branch))
+            <a href="{{ route('dashboard') }}" class="px-3 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-md text-xs font-medium transition">
+                Ver todas
+            </a>
+        @endif
+    </form>
+</div>
                 <div class="p-5 border-b border-gray-100 flex justify-between items-center bg-gray-50">
                     <h3 class="font-bold text-gray-800 text-base flex items-center gap-2">
                         <span class="h-3 w-3 rounded-full bg-emerald-500 animate-pulse"></span>
@@ -81,6 +102,7 @@
                                 <th class="px-6 py-3">Hora</th>
                                 <th class="px-6 py-3">Paciente</th>
                                 <th class="px-6 py-3">Servicio</th>
+                                <th class="px-6 py-3">Sucursal</th>
                                 <th class="px-6 py-3">Atiende</th>
                                 <th class="px-6 py-3">Precio</th>
                                 <th class="px-6 py-3">Estado</th>
@@ -104,6 +126,9 @@
                                         <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800">
                                             {{ $appointment->service }}
                                         </span>
+                                    </td>
+                                    <td class="px-6 py-4 text-gray-700 whitespace-nowrap">
+                                        {{ $appointment->branch }}
                                     </td>
                                     <td class="px-6 py-4 text-gray-700 whitespace-nowrap">
                                         {{ $appointment->attendedBy->name }}

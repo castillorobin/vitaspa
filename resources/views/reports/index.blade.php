@@ -38,6 +38,18 @@
                         </select>
                     </div>
 
+                    <div>
+    <label for="branch" class="block text-xs font-semibold text-gray-600 uppercase">Sucursal</label>
+    <select name="branch" id="branch" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-emerald-500 focus:ring-emerald-500 text-sm">
+        <option value="">Todas las Sucursales</option>
+        @foreach($branches as $br)
+            <option value="{{ $br->name }}" {{ ($branch ?? '') === $br->name ? 'selected' : '' }}>
+                {{ $br->name }}
+            </option>
+        @endforeach
+    </select>
+</div>
+
                     <!-- Botones Filtrar y Exportar -->
                     <div class="flex gap-2">
                         <button type="submit" 
@@ -48,14 +60,10 @@
                             Filtrar
                         </button>
 
-                        <a href="{{ route('reports.export', request()->query()) }}" 
-                        class="inline-flex justify-center items-center px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-md transition shadow-sm"
-                        title="Descargar reporte en formato Excel (.xlsx)">
-                            <svg class="w-4 h-4 mr-1.5" fill="currentColor" viewBox="0 0 24 24">
-                                <path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/>
-                            </svg>
-                            Descargar Excel
-                        </a>
+                        <a href="{{ route('reports.export', ['start_date' => $startDate, 'end_date' => $endDate, 'user_id' => $userId, 'branch' => $branch]) }}"
+   class="inline-flex items-center px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-md shadow transition">
+    Exportar Excel
+</a>
                     </div>
                 </form>
             </div>
@@ -87,6 +95,7 @@
                                 <th class="px-6 py-3">Paciente</th>
                                 <th class="px-6 py-3">Servicio</th>
                                 <th class="px-6 py-3">Duración</th>
+                                <th class="px-6 py-3">Sucursal</th>
                                 <th class="px-6 py-3">Atendió</th>
                                 <th class="px-6 py-3">Precio</th>
                                 <th class="px-6 py-3">Método Pago</th>
@@ -114,6 +123,7 @@
                                         </span>
                                     </td>
                                     <td class="px-6 py-4 text-gray-600 whitespace-nowrap">{{ $appointment->duration_minutes }} min</td>
+                                    <td class="px-6 py-4 text-gray-700 whitespace-nowrap">{{ $appointment->branch }}</td>
                                     <td class="px-6 py-4 text-gray-700 whitespace-nowrap">{{ $appointment->attendedBy->name }}</td>
                                     <td class="px-6 py-4 font-bold text-gray-900 whitespace-nowrap">${{ number_format($appointment->price, 2) }}</td>
                                     <td class="px-6 py-4 text-gray-600 whitespace-nowrap text-xs">{{ $appointment->payment_method }}</td>

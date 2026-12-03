@@ -70,7 +70,7 @@
     
    Sucursal:
 
-    <form method="GET" action="{{ route('dashboard') }}" class="flex items-center gap-2 sm:w-auto">
+    <form method="GET" action="{{ route('recepcion') }}" class="flex items-center gap-2 sm:w-auto">
         <select name="branch" onchange="this.form.submit()"
             class="w-full sm:w-56 rounded-md border-gray-300 shadow-sm focus:border-emerald-500 focus:ring-emerald-500 text-sm">
             <option value="">Todas las Sucursales</option>
@@ -81,7 +81,7 @@
             @endforeach
         </select>
         @if(!empty($branch))
-            <a href="{{ route('dashboard') }}" class="px-3 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-md text-xs font-medium transition">
+            <a href="{{ route('recepcion') }}" class="px-3 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-md text-xs font-medium transition">
                 Ver todas
             </a>
         @endif

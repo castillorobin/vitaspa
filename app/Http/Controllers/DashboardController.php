@@ -47,9 +47,10 @@ class DashboardController extends Controller
         ));
     }
 
-    public function recepcion()
+    public function recepcion(Request $request)
     {
         $today = Carbon::today();
+
         $branch = $request->input('branch');
 
         $branches = Branch::where('is_active', true)->orderBy('name')->get();

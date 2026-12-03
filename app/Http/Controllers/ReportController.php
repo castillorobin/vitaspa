@@ -127,13 +127,13 @@ class ReportController extends Controller
             ->withFontSize(11);
 
         // 1. Título principal
-        $writer->addRow(Row::fromValues(['Reporte de citas de VitaSpa'], $titleStyle));
+        $writer->addRow(Row::fromValues(['Reporte de citas de VitaSpa'], 0.0, $titleStyle));
 
         // 2. Subtítulo con rango de fechas y sucursal
         $branchText = $branch ? "Sucursal: {$branch} | " : 'Sucursal: Todas | ';
         $writer->addRow(Row::fromValues([
             $branchText . 'Período: ' . \Carbon\Carbon::parse($startDate)->format('d/m/Y') . ' al ' . \Carbon\Carbon::parse($endDate)->format('d/m/Y') . ' | Generado: ' . now()->format('d/m/Y h:i A')
-        ], $subTitleStyle));
+        ], 0.0, $subTitleStyle));
 
         // 3. Espacio en blanco
         $writer->addRow(Row::fromValues(['']));
@@ -154,7 +154,7 @@ class ReportController extends Controller
             'Estado',
             'Observaciones'
         ];
-        $writer->addRow(Row::fromValues($headers, $headerStyle));
+        $writer->addRow(Row::fromValues($headers, 0.0, $headerStyle));
 
         // 5. Filas de citas
         foreach ($appointments as $item) {

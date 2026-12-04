@@ -71,7 +71,9 @@ public function recepcioncitas(Request $request)
         ->paginate(15)
         ->withQueryString();
 
-    return view('appointments.indexrec', compact('appointments', 'search', 'status', 'date'));
+        $branches = Branch::where('is_active', true)->orderBy('name')->get();
+
+    return view('appointments.indexrec', compact('appointments', 'search', 'status', 'date', 'branches'));
 }
 
     public function create()

@@ -127,7 +127,7 @@
 
                         <div>
                             <label for="duration_minutes" class="block text-sm font-medium text-gray-700">Duración (minutos) *</label>
-                            <input type="number" name="duration_minutes" id="duration_minutes" value="{{ old('duration_minutes', 60) }}" required
+                            <input type="number" name="duration_minutes" id="duration_minutes" value="" required
                                 class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-emerald-500 focus:ring-emerald-500 text-sm">
                             @error('duration_minutes') <span class="text-xs text-rose-600">{{ $message }}</span> @enderror
                         </div>

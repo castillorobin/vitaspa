@@ -126,11 +126,13 @@
 </div>
 
                         <div>
-                            <label for="duration_minutes" class="block text-sm font-medium text-gray-700">Duración (minutos) *</label>
-                            <input type="number" name="duration_minutes" id="duration_minutes" value="" required
-                                class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-emerald-500 focus:ring-emerald-500 text-sm">
-                            @error('duration_minutes') <span class="text-xs text-rose-600">{{ $message }}</span> @enderror
-                        </div>
+    <label for="duration_minutes" class="block text-sm font-medium text-gray-700">Duración (minutos) *</label>
+    <input type="number" name="duration_minutes" id="duration_minutes" 
+        value="{{ old('duration_minutes') }}" step="1" min="1" required placeholder="Ej. 25, 45, 60"
+        oninput="this.dataset.manual = 'true'"
+        class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-emerald-500 focus:ring-emerald-500 text-sm">
+    @error('duration_minutes') <span class="text-xs text-rose-600">{{ $message }}</span> @enderror
+</div>
                     </div>
 
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -337,8 +339,11 @@
     if (price) {
         document.getElementById('price').value = parseFloat(price).toFixed(2);
     }
-    if (duration) {
-        document.getElementById('duration_minutes').value = duration;
+
+    const durationInput = document.getElementById('duration_minutes');
+    // Solo asignar la duración por defecto del servicio si el usuario no escribió una manualmente
+    if (duration && durationInput.dataset.manual !== 'true') {
+        durationInput.value = duration;
     }
 }
     </script>
